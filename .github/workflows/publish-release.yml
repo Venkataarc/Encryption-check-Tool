@@ -1,0 +1,30 @@
+name: Publish Self-contained EXE on Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish self-contained single-file EXE (win-x64)
+        run: |
+          dotnet publish "Encryption check Tool\Encryption check Tool.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=false
+
+      - name: Upload EXE to Release
+        uses: softprops/action-upload-release-asset@v1
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: "Encryption check Tool\bin\Release\net8.0-windows\win-x64\publish\Encryption check Tool.exe"
+          asset_name: "Encryption-check-Tool-win-x64.exe"
+          asset_content_type: application/octet-stream
